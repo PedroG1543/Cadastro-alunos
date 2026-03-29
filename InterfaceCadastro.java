@@ -261,8 +261,23 @@ public class InterfaceCadastro extends JFrame {
             String email = txtEmail.getText().trim();
             String telefone = txtTelefone.getText().trim();
             String dataNascimento = txtDataNascimento.getText().trim();
+            // Remover underscores e barras da máscara
             if (dataNascimento.contains("_")) {
                 dataNascimento = dataNascimento.replace("_", "");
+            }
+            if (dataNascimento.contains("/")) {
+                dataNascimento = dataNascimento.replace("/", "");
+            }
+            
+            // Validação da data
+            if (dataNascimento.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Data de nascimento é obrigatória!", "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            
+            if (dataNascimento.length() != 8) {
+                JOptionPane.showMessageDialog(this, "Data de nascimento deve ter 8 dígitos (DDMMAAAA)!", "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
             }
             
         
@@ -301,7 +316,15 @@ public class InterfaceCadastro extends JFrame {
                 return;
             }
             
-            Aluno aluno = new Aluno(0, nome, cpf, email, telefone, dataNascimento);
+            // Formatar data para exibição
+            String dataFormatada = "";
+            if (dataNascimento.length() == 8) {
+                dataFormatada = dataNascimento.substring(0, 2) + "/" + 
+                               dataNascimento.substring(2, 4) + "/" + 
+                               dataNascimento.substring(4, 8);
+            }
+            
+            Aluno aluno = new Aluno(0, nome, cpf, email, telefone, dataFormatada);
             gerenciador.adicionarAluno(aluno);
             
             atualizarTabela();
@@ -328,10 +351,22 @@ public class InterfaceCadastro extends JFrame {
                 aluno.setCpf(txtCpf.getText().trim());
                 aluno.setEmail(txtEmail.getText().trim());
                 aluno.setTelefone(txtTelefone.getText().trim());
-                aluno.setDataNascimento(txtDataNascimento.getText().trim());
-                String dataFormatada = txtDataNascimento.getText().trim();
-                if (dataFormatada.contains("_")) {
-                    dataFormatada = dataFormatada.replace("_", "");
+                
+                // Formatar data para atualização
+                String dataNascimento = txtDataNascimento.getText().trim();
+                // Remover underscores e barras da máscara
+                if (dataNascimento.contains("_")) {
+                    dataNascimento = dataNascimento.replace("_", "");
+                }
+                if (dataNascimento.contains("/")) {
+                    dataNascimento = dataNascimento.replace("/", "");
+                }
+                
+                String dataFormatada = "";
+                if (dataNascimento.length() == 8) {
+                    dataFormatada = dataNascimento.substring(0, 2) + "/" + 
+                                   dataNascimento.substring(2, 4) + "/" + 
+                                   dataNascimento.substring(4, 8);
                 }
                 aluno.setDataNascimento(dataFormatada);
                 
@@ -403,12 +438,12 @@ public class InterfaceCadastro extends JFrame {
                 aluno.getCpf(),
                 aluno.getEmail(),
                 aluno.getTelefone(),
-                aluno.getDataNascimento()
+                aluno.getDataNascimento() != null ? aluno.getDataNascimento() : ""
             };
             modeloTabela.addRow(linha);
         }
         
-
-        setTitle("Sistema de Cadastro de Alunos - Total: " + gerenciador.getTotalAlunos() + " aluno(s)");
-    }
+        // Atualizar título com total de alunos
+        setTitle("Sistema de Cadastro de Alunos - Total: " + alunos.size() + " aluno(s)");
+    }    
 }
